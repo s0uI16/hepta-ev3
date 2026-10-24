@@ -1,0 +1,16 @@
+{
+  "name": "hepta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hepta — gestión de accesos e incidentes de seguridad para pymes de venta al detalle",
+  "scripts": {
+    "instalar": "npm --prefix server install && npm --prefix client install",
+    "construir": "npm --prefix client run build",
+    "sembrar": "npm --prefix server run seed",
+    "iniciar": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test",
+    "audit": "npm --prefix server audit --omit=dev && npm --prefix client audit"
+  }
+}
