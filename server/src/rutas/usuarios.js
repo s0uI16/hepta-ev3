@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { exigirRol, hashearClave, claveValida } from "../auth.js";
-import { registrarAcceso } from "../db.js";
+import { registrarAcceso, enTransaccion } from "../db.js";
 
 export function rutasUsuarios(db, exigir) {
   const router = Router();
@@ -64,7 +64,7 @@ export function rutasUsuarios(db, exigir) {
     }
     if (!objetivo.activo) return res.status(409).json({ error: "Ese acceso ya estaba revocado" });
 
-    const ejecutar = db.transaction(() => {
+    const ms = enTransaccion(db, () => {
       db.prepare("UPDATE usuarios SET activo = 0 WHERE id = ?").run(id);
       db.prepare("DELETE FROM sesiones WHERE usuario_id = ?").run(id);
       const ms = Date.now() - inicio;
@@ -80,7 +80,6 @@ export function rutasUsuarios(db, exigir) {
       return ms;
     });
 
-    const ms = ejecutar();
     res.json({ ok: true, usuario: objetivo.usuario, ms_en_ejecutar: ms });
   });
 

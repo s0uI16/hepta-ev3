@@ -1,9 +1,9 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 
 export function abrirBase(ruta = process.env.DB_PATH || "hepta.db") {
-  const db = new Database(ruta);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
+  const db = new DatabaseSync(ruta);
+  db.exec("PRAGMA journal_mode = WAL");
+  db.exec("PRAGMA foreign_keys = ON");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS usuarios (
@@ -73,4 +73,17 @@ export function registrarAcceso(db, { usuarioId = null, usuarioTexto, evento, mo
     `INSERT INTO registro_accesos (usuario_id, usuario_texto, evento, modulo, detalle)
      VALUES (?, ?, ?, ?, ?)`
   ).run(usuarioId, usuarioTexto, evento, modulo, detalle);
+}
+
+// node:sqlite no trae db.transaction(): este ayudante hace BEGIN / COMMIT y revierte si algo falla.
+export function enTransaccion(db, trabajo) {
+  db.exec("BEGIN");
+  try {
+    const resultado = trabajo();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }

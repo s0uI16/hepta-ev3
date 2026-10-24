@@ -7,8 +7,9 @@ siguen hasta cerrarse, y el dueño puede **revocar un acceso al instante**.
 
 ## Cómo ejecutarlo
 
-Requisito: Node.js 20 o 22 (LTS). No hay que instalar ninguna base de datos:
-usa SQLite y el archivo `hepta.db` se crea solo.
+Requisito: **Node.js 22.13 o superior** (revisa con `node -v`; la versión LTS de
+nodejs.org sirve). No hay que instalar ninguna base de datos ni compilar nada:
+usa el SQLite que ya trae Node y el archivo `hepta.db` se crea solo.
 
 ```
 npm run instalar
@@ -96,4 +97,7 @@ servidor, del cliente y de las pruebas, a partir de los requisitos y controles
 definidos en la propuesta. El diseño de seguridad (qué controles aplicar y por
 qué), la revisión del código y la ejecución de las pruebas fueron del autor. Una
 prueba de extremo a extremo con el servidor real detectó y corrigió un error de
-rutas de Express 5 que las pruebas unitarias no cubrían.
+rutas de Express 5 que las pruebas unitarias no cubrían, y clonar el repositorio
+limpio reveló que la dependencia `better-sqlite3` obligaba a compilar código nativo
+al instalar; se reemplazó por el SQLite integrado de Node para que la instalación
+no dependa de herramientas de compilación.
