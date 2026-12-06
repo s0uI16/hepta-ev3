@@ -2,15 +2,22 @@
   "name": "hepta",
   "version": "1.0.0",
   "private": true,
-  "description": "Hepta — gestión de accesos e incidentes de seguridad para pymes de venta al detalle",
+  "description": "Hepta - Gestion de accesos e incidentes de seguridad",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "24.x",
+    "pnpm": "12.26.0"
+  },
   "scripts": {
-    "instalar": "npm --prefix server install && npm --prefix client install",
-    "construir": "npm --prefix client run build",
-    "sembrar": "npm --prefix server run seed",
-    "iniciar": "npm --prefix server start",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "test": "npm --prefix server test",
-    "audit": "npm --prefix server audit --omit=dev && npm --prefix client audit"
+    "instalar": "pnpm install",
+    "construir": "pnpm --filter client build",
+    "sembrar": "pnpm --filter hepta-server seed",
+    "iniciar": "pnpm --filter hepta-server start",
+    "dev:server": "pnpm --filter hepta-server dev",
+    "dev:client": "pnpm --filter client dev",
+    "test": "pnpm --filter hepta-server test",
+    "lint": "pnpm --filter client lint",
+    "audit": "pnpm audit",
+    "preview": "pnpm --filter client preview"
   }
 }
