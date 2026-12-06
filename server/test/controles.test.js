@@ -67,6 +67,10 @@ test("A.5.17 · el acceso revocado deja de responder de inmediato", async () => 
   // La sesión que ya estaba abierta deja de funcionar, sin esperar a que expire.
   const despues = await pedir("/api/sesion/yo", { cookie: sesion.cookie });
   assert.equal(despues.status, 401);
+  assert.equal(
+  despues.json.error,
+  "Tu acceso fue revocado. Contacta al dueño del local."
+  );
 
   // Y tampoco puede volver a entrar.
   const reingreso = await iniciarSesion("camila", "clave-camila-1");
@@ -219,6 +223,11 @@ test("A.5.17 · restablecer contraseña invalida las sesiones anteriores", async
   });
 
   assert.equal(anterior.status, 401);
+  
+  assert.equal(
+  anterior.json.error,
+  "Tu contraseña fue restablecida. Vuelve a iniciar sesión."
+  );
 
   const claveAnterior = await iniciarSesion(
     "camila",
@@ -360,4 +369,51 @@ test("A.8.16 · la edición de cuentas queda registrada en auditoría", async ()
   assert.equal(registro.usuario_texto, "dueno");
   assert.ok(registro.detalle.includes("camila"));
   assert.ok(!registro.detalle.includes("nueva-clave-segura-1"));
+});
+
+test("A.5.15 · reactivar una cuenta no recupera sesiones revocadas", async () => {
+  const camila = await iniciarSesion(
+    "camila", "clave-camila-1"
+  );
+
+  const dueno = await iniciarSesion(
+    "dueno", "clave-dueno-1"
+  );
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const revocacion = await pedir(
+    `/api/usuarios/${id}/revocar`,
+    {
+      metodo: "POST",
+      cuerpo: { motivo: "Prueba de seguridad" },
+      cookie: dueno.cookie,
+    }
+  );
+
+  assert.equal(revocacion.status, 200);
+
+  const reactivacion = await pedir(
+    `/api/usuarios/${id}/reactivar`,
+    {
+      metodo: "POST",
+      cookie: dueno.cookie,
+    }
+  );
+
+  assert.equal(reactivacion.status, 200);
+
+  const anterior = await pedir("/api/sesion/yo", {
+    cookie: camila.cookie,
+  });
+
+  assert.equal(anterior.status, 401);
+
+  const nueva = await iniciarSesion(
+    "camila", "clave-camila-1"
+  );
+
+  assert.equal(nueva.status, 200);
 });
