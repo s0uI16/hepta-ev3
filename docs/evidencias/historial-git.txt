@@ -1,0 +1,31 @@
+﻿0ebf1cd | 2026-12-06 02:08:36 -0300 | Hepta Dev | chore: excluir archivo auxiliar de desarrollo
+59491fe | 2026-12-06 02:08:28 -0300 | Hepta Dev | docs: incorporar evidencias visuales de validacion EV3
+5afa1e7 | 2026-12-06 02:08:18 -0300 | Hepta Dev | fix: corregir datos del usuario en panel y manejo de sesion inicial
+b03c63b | 2026-12-06 02:01:59 -0300 | Hepta Dev | test: registrar auditoria de dependencias y resultados Lighthouse
+68bf4f2 | 2026-12-06 01:56:36 -0300 | Hepta Dev | test: documentar prueba manual de revocacion movil
+e2a15c0 | 2026-12-06 01:38:25 -0300 | Hepta Dev | docs: registrar evidencias de compilacion lint y pruebas
+b8cf3e8 | 2026-12-06 01:37:45 -0300 | Hepta Dev | feat: finalizar desarrollo responsivo y controles de seguridad EV3
+84d20e4 | 2026-12-06 01:11:46 -0300 | Hepta Dev | docs: registrar resultados de pruebas de seguridad
+218e52c | 2026-12-06 01:11:40 -0300 | Hepta Dev | test: verificar invalidacion y reactivacion segura de sesiones
+cff0590 | 2026-12-06 01:11:35 -0300 | Hepta Dev | feat(client): incorporar edicion de cuentas y tarjetas responsivas
+5e5f787 | 2026-12-06 01:11:30 -0300 | Hepta Dev | feat(server): diferenciar causas de invalidacion de sesiones
+0a07769 | 2026-12-06 00:43:38 -0300 | Hepta Dev | docs: registrar resultados de pruebas de edicion de cuentas
+af5ef0c | 2026-12-06 00:43:26 -0300 | Hepta Dev | test: verificar edicion de cuentas y continuidad del historial
+7489931 | 2026-12-06 00:43:21 -0300 | Hepta Dev | feat: implementar edicion de cuentas y restablecimiento de contrasenas
+58d11ba | 2026-12-06 00:11:37 -0300 | Hepta Dev | test: registrar evidencia inicial de compilacion y pruebas EV3
+bf6f207 | 2026-12-06 00:08:38 -0300 | Hepta Dev | feat(client): adaptar navegacion movil y objetivos tactiles
+bee60f1 | 2026-12-06 00:05:32 -0300 | Hepta Dev | build: migrar proyecto a pnpm workspaces
+dd65bbe | 2026-12-06 00:00:57 -0300 | Hepta Dev | docs: incorporar ADR-002 sobre SQLite y sesiones
+e4d444f | 2026-12-06 00:00:44 -0300 | Hepta Dev | docs: definir SoA, plan de pruebas y criterios de auditoria EV3
+42329fb | 2026-10-24 00:40:13 +0000 | Hepta Dev | fix: reemplazar better-sqlite3 por node:sqlite para eliminar la compilaci├│n nativa al instalar
+5a4c033 | 2026-10-24 00:38:41 +0000 | Hepta Dev | docs: README con ejecuci├│n, controles implementados y alcance declarado
+a7f381a | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(client): login, m├│dulos, incidentes, cuentas, accesos y panel de indicadores
+40c69c5 | 2026-10-24 00:38:41 +0000 | Hepta Dev | test(server): 9 pruebas que verifican los controles de la SoA, incl. revocaci├│n inmediata
+ad3be0b | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): ensamblado de la app, cabeceras de seguridad y seed sin contrase├▒a fija
+e8731ec | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): exportaci├│n CSV con neutralizaci├│n de f├│rmulas (A.8.12)
+a5dffc2 | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): registro de acceso a m├│dulos y gesti├│n de incidentes
+cb6bf0f | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): cuentas individuales y revocaci├│n inmediata de accesos con acta (A.5.17)
+359ad27 | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): login con bcrypt, sesiones por cookie HttpOnly, expiraci├│n por inactividad y bloqueo por intentos (A.5.15, A.5.17, A.8.24)
+974af56 | 2026-10-24 00:38:41 +0000 | Hepta Dev | feat(server): esquema SQLite con registro de accesos de solo agregar (A.8.16)
+f1f3895 | 2026-10-24 00:38:41 +0000 | Hepta Dev | chore(server): dependencias y configuraci├│n de entorno sin credenciales
+f259a36 | 2026-10-24 00:38:41 +0000 | Hepta Dev | chore: estructura inicial del monorepo (server + client) y scripts ra├¡z
