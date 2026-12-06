@@ -79,25 +79,15 @@ export default function App() {
   }
 
   if (!usuario) {
-    return (
-      <Login
-        mensajeInicial={mensajeLogin}
-        alEntrar={entrar}
-      />
-    );
+    return <Login mensajeInicial={mensajeLogin} alEntrar={entrar} />;
   }
 
-  const vistas =
-    usuario.rol === "dueno"
-      ? VISTAS_DUENO
-      : VISTAS_TRABAJADOR;
+  const vistas = usuario.rol === "dueno" ? VISTAS_DUENO : VISTAS_TRABAJADOR;
 
   return (
     <div className="min-h-screen min-w-0">
       <header className="sticky top-0 z-10 border-b border-concreto-800 bg-concreto-950">
-
         <div className="max-w-5xl mx-auto px-4 md:px-5 min-h-16 flex items-center gap-3">
-
           <span className="font-display font-bold text-lg">
             Hepta<span className="text-oxido">.</span>
           </span>
@@ -123,14 +113,11 @@ export default function App() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-
             <span className="hidden lg:inline text-sm text-opaco">
               {usuario.nombre}
             </span>
 
-            <Etiqueta
-              tono={usuario.rol === "dueno" ? "aviso" : "neutro"}
-            >
+            <Etiqueta tono={usuario.rol === "dueno" ? "aviso" : "neutro"}>
               {usuario.rol === "dueno" ? "Dueño" : "Trabajador"}
             </Etiqueta>
 
@@ -152,7 +139,6 @@ export default function App() {
             >
               {menuAbierto ? "✕" : "☰"}
             </button>
-
           </div>
         </div>
 
@@ -162,9 +148,7 @@ export default function App() {
             aria-label="Navegación móvil"
             className="md:hidden border-t border-concreto-800 p-4 space-y-2"
           >
-            <p className="text-sm text-opaco break-words">
-              {usuario.nombre}
-            </p>
+            <p className="text-sm text-opaco break-words">{usuario.nombre}</p>
 
             {vistas.map((v) => (
               <button
@@ -172,20 +156,14 @@ export default function App() {
                 onClick={() => navegar(v.id)}
                 aria-current={vista === v.id ? "page" : undefined}
                 className={`block w-full min-h-11 text-left px-4 rounded-sm ${
-                  vista === v.id
-                    ? "bg-concreto-800 text-hueso"
-                    : "text-opaco"
+                  vista === v.id ? "bg-concreto-800 text-hueso" : "text-opaco"
                 }`}
               >
                 {v.etiqueta}
               </button>
             ))}
 
-            <Boton
-              variante="secundario"
-              className="w-full"
-              onClick={salir}
-            >
+            <Boton variante="secundario" className="w-full" onClick={salir}>
               Cerrar sesión
             </Boton>
           </nav>
@@ -193,19 +171,17 @@ export default function App() {
       </header>
 
       <main className="max-w-5xl min-w-0 mx-auto px-4 md:px-5 py-5 md:py-8">
-
         {mensajeLogin && (
           <p role="alert" className="mb-4 text-alerta">
             {mensajeLogin}
           </p>
         )}
 
-        {vista === "panel" && <Panel />}
+        {vista === "panel" && <Panel usuario={usuario} />}
         {vista === "usuarios" && <Usuarios usuario={usuario} />}
         {vista === "accesos" && <Accesos />}
         {vista === "modulos" && <Modulos />}
         {vista === "incidentes" && <Incidentes usuario={usuario} />}
-
       </main>
     </div>
   );

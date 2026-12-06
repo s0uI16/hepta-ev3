@@ -28,10 +28,16 @@ export async function api(ruta, { metodo = "GET", cuerpo } = {}) {
 
   const datos = await res.json().catch(() => ({}));
 
-  if (res.status === 401 && ruta !== "/sesion/login") {
+  if (
+    res.status === 401 &&
+    ruta !== "/sesion/login" &&
+    datos.error !== "Sesión requerida"
+  ) {
     alSesionPerdida(datos.error ?? "Tu sesión terminó");
   }
-  if (!res.ok) throw new ErrorApi(datos.error ?? "Ocurrió un error", res.status);
+
+  if (!res.ok)
+    throw new ErrorApi(datos.error ?? "Ocurrió un error", res.status);
   return datos;
 }
 
