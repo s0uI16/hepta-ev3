@@ -1,0 +1,26 @@
+$ pnpm --filter hepta-server test
+$ node --disable-warning=ExperimentalWarning --test
+✔ A.5.17 · cada trabajador entra con su propia cuenta (1089.7043ms)
+✔ A.5.17 · el acceso revocado deja de responder de inmediato (1299.9765ms)
+✔ A.5.15 · el rol se valida en el servidor, no en la interfaz (737.9341ms)
+✔ A.5.15 · la sesión expira por inactividad (758.4655ms)
+✔ A.8.24 · la contraseña nunca se guarda ni se devuelve en texto plano (743.538ms)
+✔ A.8.16 · el registro de accesos no se puede modificar ni borrar (476.5905ms)
+✔ A.8.16 · los intentos fallidos quedan registrados y se bloquea tras 5 (1689.8365ms)
+✔ Incidentes · un trabajador reporta y el dueño lo cierra con nota (969.2722ms)
+✔ Exportación · neutraliza fórmulas para que Excel no las ejecute (479.99ms)
+✔ A.8.16 · editar cuenta conserva el identificador y el historial (992.7575ms)
+✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1684.6705ms)
+✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1782.8524ms)
+✔ A.5.15 · un trabajador no puede editar cuentas (704.1565ms)
+✔ A.5.17 · rechaza contraseñas que no cumplen los requisitos (935.6769ms)
+✔ A.8.16 · la edición de cuentas queda registrada en auditoría (928.1074ms)
+✔ A.5.15 · reactivar una cuenta no recupera sesiones revocadas (1191.5401ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16917.9561
