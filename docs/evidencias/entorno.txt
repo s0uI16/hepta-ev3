@@ -1,0 +1,6 @@
+﻿Fecha: 2026-12-06 00:11:31
+Node: v24.21.0
+pnpm: 12.26.0
+Git: git version 2.56.1.windows.1
+Sistema: Microsoft Windows NT 10.0.22621.0
+Commit: bf6f20704fd16d984f8d4fce0640177073b4ee65
