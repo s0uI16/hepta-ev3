@@ -7,3 +7,5 @@ dist/
 *.db-journal
 *.log
 .DS_Store
+
+componentes-pendientes.txt
