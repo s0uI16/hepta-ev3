@@ -23,6 +23,14 @@ export function abrirBase(ruta = process.env.DB_PATH || "hepta.db") {
       creada_en      TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS sesiones_invalidadas (
+      token_hash TEXT PRIMARY KEY,
+      motivo     TEXT NOT NULL,
+      expira_en  INTEGER NOT NULL
+    );
+  
+    
+
     -- Registro de accesos: solo se agrega, nunca se edita ni se borra.
     CREATE TABLE IF NOT EXISTS registro_accesos (
       id             INTEGER PRIMARY KEY AUTOINCREMENT,

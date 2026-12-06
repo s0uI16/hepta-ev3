@@ -1,5 +1,11 @@
 import { Router } from "express";
-import { exigirRol, hashearClave, claveValida } from "../auth.js";
+import {
+  exigirRol,
+  hashearClave,
+  claveValida,
+  invalidarSesiones,
+} from "../auth.js";
+
 import { registrarAcceso, enTransaccion } from "../db.js";
 
 export function rutasUsuarios(db, exigir) {
@@ -140,16 +146,17 @@ export function rutasUsuarios(db, exigir) {
         "UPDATE usuarios SET nombre = ? WHERE id = ?"
       ).run(nombre, id);
 
-      if (cambiarClave) {
-        db.prepare(
-          "UPDATE usuarios SET hash_clave = ? WHERE id = ?"
-        ).run(hashearClave(clave), id);
-
-        // Invalidar todas las sesiones anteriores.
-        db.prepare(
-          "DELETE FROM sesiones WHERE usuario_id = ?"
-        ).run(id);
-      }
+    if (cambiarClave) {
+      db.prepare(
+        "UPDATE usuarios SET hash_clave = ? WHERE id = ?"
+      ).run(hashearClave(clave), id);
+      
+      invalidarSesiones(
+      db,
+      id,
+      "Tu contraseña fue restablecida. Vuelve a iniciar sesión."
+     );
+}
 
       registrarAcceso(db, {
         usuarioId: req.usuario.id,
@@ -178,6 +185,12 @@ export function rutasUsuarios(db, exigir) {
     const motivo =
       String(req.body?.motivo ?? "").trim().slice(0, 200) ||
       null;
+
+    if (!motivo) {
+      return res.status(400).json({
+        error: "Debes indicar el motivo de la revocación",
+      });
+    }
 
     const objetivo = db
       .prepare(
@@ -208,9 +221,11 @@ export function rutasUsuarios(db, exigir) {
         "UPDATE usuarios SET activo = 0 WHERE id = ?"
       ).run(id);
 
-      db.prepare(
-        "DELETE FROM sesiones WHERE usuario_id = ?"
-      ).run(id);
+      invalidarSesiones(
+      db,
+      id,
+      "Tu acceso fue revocado. Contacta al dueño del local."
+      );
 
       const ms = Date.now() - inicio;
 

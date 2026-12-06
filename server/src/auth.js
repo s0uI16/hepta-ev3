@@ -36,6 +36,48 @@ export function crearSesion(db, usuarioId) {
   return token;
 }
 
+function hashToken(token) {
+  return crypto
+    .createHash("sha256")
+    .update(token)
+    .digest("hex");
+}
+
+export function invalidarSesiones(db, usuarioId, motivo) {
+  const ahora = Date.now();
+
+  // Conservar el motivo durante 24 horas.
+  const expiracion = ahora + 24 * 60 * 60 * 1000;
+
+  db.prepare(
+    "DELETE FROM sesiones_invalidadas WHERE expira_en <= ?"
+  ).run(ahora);
+
+  const sesiones = db.prepare(
+    "SELECT token FROM sesiones WHERE usuario_id = ?"
+  ).all(usuarioId);
+
+  const registrar = db.prepare(
+    `INSERT OR REPLACE INTO sesiones_invalidadas
+     (token_hash, motivo, expira_en)
+     VALUES (?, ?, ?)`
+  );
+
+  for (const sesion of sesiones) {
+    registrar.run(
+      hashToken(sesion.token),
+      motivo,
+      expiracion
+    );
+  }
+
+  db.prepare(
+    "DELETE FROM sesiones WHERE usuario_id = ?"
+  ).run(usuarioId);
+
+  return sesiones.length;
+}
+
 // Intentos fallidos por usuario: bloqueo temporal tras 5 fallos seguidos.
 const intentos = new Map();
 const MAX_INTENTOS = 5;
@@ -80,7 +122,22 @@ export function exigirSesion(db, minutosInactividad) {
       )
       .get(token);
 
-    if (!fila) return res.status(401).json({ error: "Sesión inválida" });
+  if (!fila) {
+    const invalidada = db.prepare(
+      `SELECT motivo FROM sesiones_invalidadas
+      WHERE token_hash = ? AND expira_en > ?`
+    ).get(hashToken(token), Date.now());
+
+    res.setHeader(
+      "Set-Cookie",
+      `${NOMBRE_COOKIE}=; ${opcionesCookie(0)}`
+    );
+
+    return res.status(401).json({
+      error: invalidada?.motivo
+       ?? "Sesión inválida. Vuelve a iniciar sesión.",
+    });
+  }
 
     // Revocación: si el dueño desactivó la cuenta, la sesión deja de responder al instante.
     if (!fila.activo) {
