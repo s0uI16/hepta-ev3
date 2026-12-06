@@ -190,8 +190,8 @@ function EditarCuenta({ usuario, alCambiar }) {
       </Campo>
 
       <p className="text-xs text-opaco">
-        Si restableces la contraseña, se cerrarán todas
-        las sesiones abiertas del trabajador.
+        Si restableces la contraseña, se cerrarán todas las sesiones abiertas
+        del trabajador.
       </p>
 
       <Aviso tipo="error">{error}</Aviso>
@@ -217,7 +217,7 @@ function EditarCuenta({ usuario, alCambiar }) {
   );
 }
 
-function FilaAcciones({ usuario, miId, alCambiar }) {
+export function FilaAcciones({ usuario, miId, alCambiar }) {
   const [confirmando, setConfirmando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState("");
@@ -305,9 +305,7 @@ function FilaAcciones({ usuario, miId, alCambiar }) {
       onSubmit={revocar}
       className="space-y-3 border border-concreto-700 p-3"
     >
-      <p className="font-semibold">
-        ¿Revocar el acceso de {usuario.nombre}?
-      </p>
+      <p className="font-semibold">¿Revocar el acceso de {usuario.nombre}?</p>
 
       <p className="text-sm text-opaco">
         Esta acción cerrará todas sus sesiones abiertas.
@@ -374,7 +372,29 @@ export default function Usuarios({ usuario }) {
   }
 
   useEffect(() => {
-    cargar();
+    let activo = true;
+
+    Promise.all([api("/usuarios"), api("/usuarios/revocaciones")])
+      .then(([u, a]) => {
+        if (activo) {
+          setLista(u);
+          setActa(a);
+        }
+      })
+      .catch((err) => {
+        if (activo) {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (activo) {
+          setCargando(false);
+        }
+      });
+
+    return () => {
+      activo = false;
+    };
   }, []);
 
   return (
@@ -398,9 +418,7 @@ export default function Usuarios({ usuario }) {
         <>
           <Tarjeta titulo="Cuentas del local">
             {lista.length === 0 ? (
-              <p className="text-opaco">
-                No hay cuentas registradas.
-              </p>
+              <p className="text-opaco">No hay cuentas registradas.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {lista.map((u) => (
@@ -409,9 +427,7 @@ export default function Usuarios({ usuario }) {
                     className="min-w-0 border border-concreto-800 rounded-sm p-4 space-y-3"
                   >
                     <div className="flex flex-wrap justify-between items-center gap-2">
-                      <h3 className="font-semibold break-words">
-                        {u.nombre}
-                      </h3>
+                      <h3 className="font-semibold break-words">{u.nombre}</h3>
 
                       <Etiqueta tono={u.activo ? "acceso" : "alerta"}>
                         {u.activo ? "Activo" : "Revocado"}
@@ -421,16 +437,12 @@ export default function Usuarios({ usuario }) {
                     <dl className="text-sm space-y-2">
                       <div>
                         <dt className="text-opaco">Usuario</dt>
-                        <dd className="font-mono break-all">
-                          {u.usuario}
-                        </dd>
+                        <dd className="font-mono break-all">{u.usuario}</dd>
                       </div>
 
                       <div>
                         <dt className="text-opaco">Rol</dt>
-                        <dd>
-                          {u.rol === "dueno" ? "Dueño" : "Trabajador"}
-                        </dd>
+                        <dd>{u.rol === "dueno" ? "Dueño" : "Trabajador"}</dd>
                       </div>
 
                       <div>
@@ -446,10 +458,7 @@ export default function Usuarios({ usuario }) {
                         alCambiar={cargar}
                       />
 
-                      <EditarCuenta
-                        usuario={u}
-                        alCambiar={cargar}
-                      />
+                      <EditarCuenta usuario={u} alCambiar={cargar} />
                     </div>
                   </article>
                 ))}
