@@ -1,21 +1,21 @@
 $ pnpm --filter hepta-server test
 $ node --disable-warning=ExperimentalWarning --test
-✔ A.5.17 · cada trabajador entra con su propia cuenta (1086.198ms)
-✔ A.5.17 · el acceso revocado deja de responder de inmediato (1233.4762ms)
-✔ A.5.15 · el rol se valida en el servidor, no en la interfaz (742.8016ms)
-✔ A.5.15 · la sesión expira por inactividad (827.556ms)
-✔ A.8.24 · la contraseña nunca se guarda ni se devuelve en texto plano (719.7698ms)
-✔ A.8.16 · el registro de accesos no se puede modificar ni borrar (498.7746ms)
-✔ A.8.16 · los intentos fallidos quedan registrados y se bloquea tras 5 (1826.6961ms)
-✔ Incidentes · un trabajador reporta y el dueño lo cierra con nota (1031.9729ms)
-✔ Exportación · neutraliza fórmulas para que Excel no las ejecute (491.0906ms)
-✔ A.8.16 · editar cuenta conserva el identificador y el historial (1023.8719ms)
-✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1847.5909ms)
-✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1747.0396ms)
-✔ A.5.15 · un trabajador no puede editar cuentas (712.1966ms)
-✔ A.5.17 · rechaza contraseñas que no cumplen los requisitos (953.1631ms)
-✔ A.8.16 · la edición de cuentas queda registrada en auditoría (971.5682ms)
-✔ A.5.15 · reactivar una cuenta no recupera sesiones revocadas (1223.4182ms)
+✔ A.5.17 · cada trabajador entra con su propia cuenta (1028.3817ms)
+✔ A.5.17 · el acceso revocado deja de responder de inmediato (1215.2681ms)
+✔ A.5.15 · el rol se valida en el servidor, no en la interfaz (757.0973ms)
+✔ A.5.15 · la sesión expira por inactividad (714.1454ms)
+✔ A.8.24 · la contraseña nunca se guarda ni se devuelve en texto plano (709.8317ms)
+✔ A.8.16 · el registro de accesos no se puede modificar ni borrar (464.5771ms)
+✔ A.8.16 · los intentos fallidos quedan registrados y se bloquea tras 5 (1657.274ms)
+✔ Incidentes · un trabajador reporta y el dueño lo cierra con nota (985.4181ms)
+✔ Exportación · neutraliza fórmulas para que Excel no las ejecute (485.1463ms)
+✔ A.8.16 · editar cuenta conserva el identificador y el historial (1001.5385ms)
+✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1807.9244ms)
+✔ A.5.17 · restablecer contraseña invalida las sesiones anteriores (1749.6914ms)
+✔ A.5.15 · un trabajador no puede editar cuentas (731.7401ms)
+✔ A.5.17 · rechaza contraseñas que no cumplen los requisitos (982.3815ms)
+✔ A.8.16 · la edición de cuentas queda registrada en auditoría (974.1113ms)
+✔ A.5.15 · reactivar una cuenta no recupera sesiones revocadas (1221.2003ms)
 ℹ tests 16
 ℹ suites 0
 ℹ pass 16
@@ -23,4 +23,4 @@ $ node --disable-warning=ExperimentalWarning --test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 17409.8517
+ℹ duration_ms 18256.9881
