@@ -153,3 +153,211 @@ test("Exportación · neutraliza fórmulas para que Excel no las ejecute", () =>
   assert.ok(csv.includes("'@cmd"));
   assert.ok(csv.includes('"con ""comillas"", y coma"'));
 });
+
+
+test("A.8.16 · editar cuenta conserva el identificador y el historial", async () => {
+  const camila = await iniciarSesion("camila", "clave-camila-1");
+  const dueno = await iniciarSesion("dueno", "clave-dueno-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const historialAntes = db.prepare(
+    "SELECT * FROM registro_accesos WHERE usuario_id = ?"
+  ).all(id);
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: dueno.cookie,
+    cuerpo: { nombre: "Camila Pérez" },
+  });
+
+  assert.equal(resultado.status, 200);
+
+  const cuenta = db.prepare(
+    "SELECT id, nombre FROM usuarios WHERE id = ?"
+  ).get(id);
+
+  assert.equal(cuenta.id, id);
+  assert.equal(cuenta.nombre, "Camila Pérez");
+
+  const historialDespues = db.prepare(
+    "SELECT * FROM registro_accesos WHERE usuario_id = ?"
+  ).all(id);
+
+  assert.deepEqual(historialDespues, historialAntes);
+
+  const sesion = await pedir("/api/sesion/yo", {
+    cookie: camila.cookie,
+  });
+
+  assert.equal(sesion.status, 200);
+});
+
+test("A.5.17 · restablecer contraseña invalida las sesiones anteriores", async () => {
+  const camila = await iniciarSesion("camila", "clave-camila-1");
+  const dueno = await iniciarSesion("dueno", "clave-dueno-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: dueno.cookie,
+    cuerpo: {
+      nombre: "Camila Soto",
+      clave: "nueva-clave-segura-1",
+    },
+  });
+
+  assert.equal(resultado.status, 200);
+
+  const anterior = await pedir("/api/sesion/yo", {
+    cookie: camila.cookie,
+  });
+
+  assert.equal(anterior.status, 401);
+
+  const claveAnterior = await iniciarSesion(
+    "camila",
+    "clave-camila-1"
+  );
+
+  assert.equal(claveAnterior.status, 401);
+
+  const claveNueva = await iniciarSesion(
+    "camila",
+    "nueva-clave-segura-1"
+  );
+
+  assert.equal(claveNueva.status, 200);
+});
+
+test("A.5.17 · restablecer contraseña invalida las sesiones anteriores", async () => {
+  const camila = await iniciarSesion("camila", "clave-camila-1");
+  const dueno = await iniciarSesion("dueno", "clave-dueno-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: dueno.cookie,
+    cuerpo: {
+      nombre: "Camila Soto",
+      clave: "nueva-clave-segura-1",
+    },
+  });
+
+  assert.equal(resultado.status, 200);
+
+  const anterior = await pedir("/api/sesion/yo", {
+    cookie: camila.cookie,
+  });
+
+  assert.equal(anterior.status, 401);
+
+  const claveAnterior = await iniciarSesion(
+    "camila",
+    "clave-camila-1"
+  );
+
+  assert.equal(claveAnterior.status, 401);
+
+  const claveNueva = await iniciarSesion(
+    "camila",
+    "nueva-clave-segura-1"
+  );
+
+  assert.equal(claveNueva.status, 200);
+});
+
+test("A.5.15 · un trabajador no puede editar cuentas", async () => {
+  const camila = await iniciarSesion("camila", "clave-camila-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: camila.cookie,
+    cuerpo: {
+      nombre: "Nombre no autorizado",
+    },
+  });
+
+  assert.equal(resultado.status, 403);
+
+  const cuenta = db.prepare(
+    "SELECT nombre FROM usuarios WHERE id = ?"
+  ).get(id);
+
+  assert.equal(cuenta.nombre, "Camila Soto");
+});
+
+test("A.5.17 · rechaza contraseñas que no cumplen los requisitos", async () => {
+  const dueno = await iniciarSesion("dueno", "clave-dueno-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: dueno.cookie,
+    cuerpo: {
+      nombre: "Camila Soto",
+      clave: "123",
+    },
+  });
+
+  assert.equal(resultado.status, 400);
+
+  const original = await iniciarSesion(
+    "camila",
+    "clave-camila-1"
+  );
+
+  assert.equal(original.status, 200);
+});
+
+test("A.8.16 · la edición de cuentas queda registrada en auditoría", async () => {
+  const dueno = await iniciarSesion("dueno", "clave-dueno-1");
+
+  const id = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'camila'"
+  ).get().id;
+
+  const duenoId = db.prepare(
+    "SELECT id FROM usuarios WHERE usuario = 'dueno'"
+  ).get().id;
+
+  const resultado = await pedir(`/api/usuarios/${id}`, {
+    metodo: "PATCH",
+    cookie: dueno.cookie,
+    cuerpo: {
+      nombre: "Camila Actualizada",
+      clave: "nueva-clave-segura-1",
+    },
+  });
+
+  assert.equal(resultado.status, 200);
+
+  const registro = db.prepare(
+    `SELECT usuario_id, usuario_texto, evento, detalle
+     FROM registro_accesos
+     WHERE evento = 'cuenta_editada'
+     ORDER BY id DESC
+     LIMIT 1`
+  ).get();
+
+  assert.ok(registro);
+  assert.equal(registro.usuario_id, duenoId);
+  assert.equal(registro.usuario_texto, "dueno");
+  assert.ok(registro.detalle.includes("camila"));
+  assert.ok(!registro.detalle.includes("nueva-clave-segura-1"));
+});
