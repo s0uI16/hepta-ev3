@@ -1,103 +1,44 @@
-# Hepta — MVP
+# Hepta — EV3
 
-Sistema de gestión de accesos e incidentes de seguridad para ferreterías y pymes
-de venta al detalle. Cada trabajador entra con su **propia cuenta** (se acabó la
-clave compartida), cada acceso queda registrado, los incidentes se reportan y se
-siguen hasta cerrarse, y el dueño puede **revocar un acceso al instante**.
+MVP de gestión de accesos e incidentes para una ferretería de 4–8 trabajadores. Los módulos caja, pedidos y WhatsApp Business son simulados; no se conectan a servicios reales.
 
-## Cómo ejecutarlo
+## Requisitos e instalación
 
-Requisito: **Node.js 22.13 o superior** (revisa con `node -v`; la versión LTS de
-nodejs.org sirve). No hay que instalar ninguna base de datos ni compilar nada:
-usa el SQLite que ya trae Node y el archivo `hepta.db` se crea solo.
+Node.js 24.x, pnpm 12.26.0, Git. Entorno registrado: Windows 11, Node 24.21.0. Instalar pnpm si falta con `npm install -g pnpm@12.26.0`. Desde la raíz de una copia limpia:
 
-```
-npm run instalar
-npm run construir
-npm run sembrar
-npm run iniciar
+```powershell
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd construir
+pnpm.cmd sembrar
+pnpm.cmd iniciar
 ```
 
-Luego abre **http://localhost:3001**.
+Abrir http://localhost:3001. Express sirve el build y la API desde el mismo origen. En Linux/macOS sustituir `pnpm.cmd` por `pnpm`. El seed crea `dueno` y muestra la contraseña inicial una vez; guardar localmente, nunca en Git. No volver a sembrar una BD con información necesaria sin respaldo. Configuración opcional: copiar `server/.env.example` a `server/.env`; PORT, SESSION_MINUTES, ADMIN_PASSWORD. El proxy de desarrollo usa 3001; si se cambia, ajustar proxy. No publicar `.env` ni BD.
 
-`npm run sembrar` crea la cuenta del dueño (usuario `dueno`) y **muestra su
-contraseña una sola vez en pantalla**. Si prefieres elegirla tú, crea un archivo
-`server/.env` copiando `server/.env.example` y completa `ADMIN_PASSWORD`.
+## Desarrollo y pruebas
 
-Para probar los controles de seguridad:
+En dos terminales: `pnpm.cmd dev:server` y `pnpm.cmd dev:client`; abrir http://localhost:5173. Para producción local usar `pnpm.cmd construir` y `pnpm.cmd iniciar`, no el servidor dev.
 
-```
-npm test
-```
-
-### Modo desarrollo (opcional)
-
-En dos terminales: `npm run dev:server` y `npm run dev:client`. El cliente queda
-en http://localhost:5173 y reenvía `/api` al servidor.
-
-## Cómo probarlo en 3 minutos
-
-1. Entra como `dueno` → **Cuentas** → crea dos trabajadores (ej. `camila`, `jorge`).
-2. Abre una ventana privada, entra como `camila`, pulsa **Entrar** en un módulo y
-   reporta un incidente.
-3. Como dueño: **Accesos** muestra quién entró y cuándo; **Incidentes** permite
-   revisarlo y cerrarlo con una nota; **Panel** muestra los indicadores.
-4. Como dueño: **Cuentas → Revocar acceso** a `camila`. En la ventana de `camila`,
-   cualquier acción siguiente la devuelve al login con "Acceso revocado".
-5. **Accesos → Descargar CSV** exporta el registro.
-
-## Controles de seguridad implementados
-
-Trazan directo a la Declaración de Aplicabilidad de la propuesta (ISO/IEC 27001:2022).
-Cada fila indica dónde vive el control y qué prueba lo verifica (`server/test/controles.test.js`).
-
-| Control | Qué hace el sistema | Dónde | Prueba |
-|---|---|---|---|
-| A.5.15 Control de acceso | El rol se valida **en el servidor** en cada solicitud; ocultar un botón no protege nada. La sesión expira a los 15 min sin actividad. | `server/src/auth.js` | "el rol se valida en el servidor" · "la sesión expira por inactividad" |
-| A.5.17 Información de autenticación | Cuenta individual por trabajador; la revocación corta las sesiones abiertas de inmediato y bloquea nuevos ingresos. | `server/src/rutas/usuarios.js` | "el acceso revocado deja de responder de inmediato" |
-| A.8.24 Criptografía | Contraseñas con bcrypt (costo 12), nunca en texto plano ni devueltas por la API. Cookie de sesión `HttpOnly` + `SameSite=Strict`. | `server/src/auth.js` | "la contraseña nunca se guarda ni se devuelve en texto plano" |
-| A.8.16 Monitoreo | Registro de accesos solo-agregar (triggers bloquean UPDATE/DELETE). Se registran intentos fallidos y bloqueo tras 5 fallos. | `server/src/db.js` | "el registro de accesos no se puede modificar" · "los intentos fallidos quedan registrados" |
-| A.8.12 Prevención de fuga | La API nunca expone `hash_clave`. El CSV neutraliza celdas que Excel ejecutaría como fórmula. | `server/src/rutas/exportar.js` | "neutraliza fórmulas" |
-| A.8.8 Vulnerabilidades técnicas | `npm run audit` revisa las dependencias. | — | ver abajo |
-
-**Riesgo aceptado (A.8.8).** `npm audit` reporta 3 avisos moderados en el cliente,
-todos dentro de `tailwindcss` 3 (herramienta de compilación que no corre en el
-local; el aviso afecta el análisis de selectores CSS no confiables, que no ocurre
-aquí). Corregirlo exige migrar a Tailwind 4, con cambios incompatibles, y se
-posterga. El servidor, que sí corre en producción, tiene 0 vulnerabilidades.
-
-## Definition of Done (de la propuesta)
-
-- [x] Contraseñas nunca almacenadas ni mostradas en texto plano.
-- [x] Cada acceso relevante queda registrado en el log de auditoría.
-- [x] Sin credenciales hardcodeadas: la contraseña inicial se genera al azar o viene de `.env` (que no se versiona).
-- [x] Funcionalidad probada: 9 pruebas automatizadas.
-
-## Qué NO hace este MVP (alcance declarado)
-
-- No se integra con el sistema de caja ni con WhatsApp Business reales: los
-  "módulos" registran el acceso, no abren esos sistemas.
-- No recupera contraseñas por correo o SMS: si un trabajador la olvida, el dueño
-  revoca la cuenta y crea una nueva.
-- No hace análisis forense de incidentes pasados: registra hacia adelante.
-- Limitaciones conocidas: el bloqueo por intentos fallidos vive en memoria (se
-  reinicia con el servidor) y el servidor está pensado para un solo local.
-
-## Estructura
-
-```
-server/   API Express + SQLite (auth, usuarios, accesos, incidentes, exportación)
-client/   Interfaz React + Vite + Tailwind
+```powershell
+pnpm.cmd lint
+pnpm.cmd test
+pnpm.cmd audit
 ```
 
-## Uso de herramientas de IA
+Último registro disponible: 0 advertencias/errores, 16 ejecuciones aprobadas (15 casos distintos por duplicado), sin avisos conocidos. Revocación manual: 160 s, 3 toques. Lighthouse: 84/100/100. No se ha reproducido una instalación limpia de esta revisión documental ni se declara verificado el tag final.
 
-Se usó un asistente de IA para generar el primer borrador del código del
-servidor, del cliente y de las pruebas, a partir de los requisitos y controles
-definidos en la propuesta. El diseño de seguridad (qué controles aplicar y por
-qué), la revisión del código y la ejecución de las pruebas fueron del autor. Una
-prueba de extremo a extremo con el servidor real detectó y corrigió un error de
-rutas de Express 5 que las pruebas unitarias no cubrían, y clonar el repositorio
-limpio reveló que la dependencia `better-sqlite3` obligaba a compilar código nativo
-al instalar; se reemplazó por el SQLite integrado de Node para que la instalación
-no dependa de herramientas de compilación.
+## Demostración
+
+Como dueño crear trabajador; en ventana privada iniciar sesión como trabajador, registrar acceso a módulo y reportar incidente. Como dueño consultar Accesos, editar nombre o restablecer clave (conserva ID e historial), cerrar incidente con nota y revocar desde Panel indicando motivo. La próxima solicitud del trabajador devuelve 401; reactivar no recupera sesiones antiguas. Exportar CSV desde Accesos o Incidentes.
+
+## Seguridad y límites
+
+bcrypt costo 12; cookie HttpOnly y SameSite=Strict; roles verificados por API; sesión consultada en SQLite; registro con triggers; CSV neutraliza fórmulas; Helmet. HTTP local y cookie sin Secure: no desplegar fuera del equipo sin TLS. Tokens activos en BD, proteger archivo y respaldos. Bloqueos de login en memoria; Max-Age de cookie no se renueva. No hay recuperación por correo, integración real de módulos ni datos de clientes. No se ofrece Docker. Falta prueba exhaustiva de resoluciones, LCP/CLS, validación independiente y aceptación del dueño.
+
+## Documentación
+
+`docs/plan-pruebas/`, `docs/soa-ev3.md`, `docs/adr/`, `docs/evidencias/`, `docs/autoauditoria.md`, `docs/plan-accion.md`, `docs/registro-cambios.md` y `docs/anexo-ev3.html`. Abrir anexo sin conexión. No compartir capturas con tokens.
+
+## Uso de IA
+
+Se utilizó ChatGPT para borradores de código, pruebas, depuración y documentación. El estudiante ejecutó los comandos, registró resultados y revisó los cambios. La asistencia no reemplaza validación del dueño ni pruebas faltantes. Autor Git registrado: Hepta Dev; identificarlo correctamente para entregas futuras sin reescribir historia.
